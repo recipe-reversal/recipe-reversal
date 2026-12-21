@@ -30,10 +30,6 @@ xcodebuild test -project RecipeReversal.xcodeproj -scheme RecipeReversal \
 xcodebuild test -project RecipeReversal.xcodeproj -scheme RecipeReversal \
   -destination 'platform=iOS Simulator,name=iPhone 16' \
   '-only-testing:RecipeReversalTests/RecipeReversalTests/testsRunInsideTheApp()'
-
-# Signed build for a real device (see "Signing" below before running this)
-xcodebuild build -project RecipeReversal.xcodeproj -scheme RecipeReversal \
-  -destination 'generic/platform=iOS' -allowProvisioningUpdates
 ```
 
 Test filtering gotcha, observed on Xcode 27.3: an `-only-testing` filter that matches nothing (a misspelled suite, or a function name without `()`) still exits 0 and prints no failure. Check for the `Test run with N tests ... passed` line, with N not 0, before reporting tests as passing.
@@ -74,7 +70,19 @@ The app is a reverse lookup: the site maps recipe → ingredients, and the app n
 
 ## Signing
 
-Simulator builds and tests need no provisioning. As of 2026-12-21 no provisioning profile exists yet for `io.github.recipe-reversal.app`: a device build without `-allowProvisioningUpdates` fails with "No profiles ... were found". Passing that flag (or running from Xcode) makes Xcode register the bundle identifier and create a profile on the Apple Developer account, and a development profile needs at least one registered device. That is a change to the owner's Apple account, so confirm before the first run with the flag.
+Simulator builds and tests need no provisioning. Device builds are signed automatically with Xcode's wildcard team profile ("iOS Team Provisioning Profile: *"), first created on 2026-12-21; the bundle identifier has no explicit App ID on the developer account yet, which an App Store or TestFlight upload will need.
+
+To build, install and launch on a connected iPhone (Developer Mode must be on; find the device identifier with `xcrun devicectl list devices`):
+
+```sh
+xcodebuild build -project RecipeReversal.xcodeproj -scheme RecipeReversal \
+  -destination 'id=<device-id>' -allowProvisioningUpdates -derivedDataPath build
+xcrun devicectl device install app --device <device-id> \
+  build/Build/Products/Debug-iphoneos/RecipeReversal.app
+xcrun devicectl device process launch --device <device-id> io.github.recipe-reversal.app
+```
+
+A phone not yet registered on the developer account also needs `-allowProvisioningDeviceRegistration` on the build. That adds the device to the owner's Apple account (registered devices count against a yearly limit), so confirm before using it for a new device.
 
 ## Open decisions
 
