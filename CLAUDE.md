@@ -25,12 +25,18 @@ xcodebuild test -project RecipeReversal.xcodeproj -scheme RecipeReversal \
 xcodebuild test -project RecipeReversal.xcodeproj -scheme RecipeReversal \
   -destination 'platform=iOS Simulator,name=iPhone 16' \
   -only-testing:RecipeReversalTests/RecipeReversalTests
+
+# Run one test function: the trailing () is required, so quote the argument
+xcodebuild test -project RecipeReversal.xcodeproj -scheme RecipeReversal \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  '-only-testing:RecipeReversalTests/RecipeReversalTests/testsRunInsideTheApp()'
+
+# Signed build for a real device (see "Signing" below before running this)
+xcodebuild build -project RecipeReversal.xcodeproj -scheme RecipeReversal \
+  -destination 'generic/platform=iOS' -allowProvisioningUpdates
 ```
 
-Test filtering gotchas, observed on Xcode 16.2:
-
-- `-only-testing` works down to the suite. Naming a single test function (`.../RecipeReversalTests/testsRunInsideTheApp`, with or without `()`) matched nothing.
-- A filter that matches nothing still ends in `** TEST SUCCEEDED **` with exit code 0. Check for the `Test run with N tests passed` line and that N is not 0 before reporting tests as passing.
+Test filtering gotcha, observed on Xcode 27.3: an `-only-testing` filter that matches nothing (a misspelled suite, or a function name without `()`) still exits 0 and prints no failure. Check for the `Test run with N tests ... passed` line, with N not 0, before reporting tests as passing.
 
 Tests use Swift Testing (`import Testing`, `@Test`, `#expect`), not XCTest. There is no linter or formatter configured.
 
@@ -64,7 +70,11 @@ The app is a reverse lookup: the site maps recipe → ingredients, and the app n
 - Bundle identifier `io.github.recipe-reversal.app`, display name "Recipe Reversal".
 - SwiftUI, Swift 6 language mode, iOS 17.0 minimum, iPhone only, portrait only.
 - `Info.plist` is generated from `INFOPLIST_KEY_*` build settings in `project.yml`; there is no plist file. The camera usage description, when scanning is added, goes there as `INFOPLIST_KEY_NSCameraUsageDescription`.
-- No signing team is set. Simulator builds need none; running on a phone needs a team chosen in Xcode, and the choice should then be recorded in `project.yml` (`DEVELOPMENT_TEAM`) or it is lost on the next `xcodegen`.
+- Signing is automatic, with the developer team set as `DEVELOPMENT_TEAM` in `project.yml`.
+
+## Signing
+
+Simulator builds and tests need no provisioning. As of 2026-12-21 no provisioning profile exists yet for `io.github.recipe-reversal.app`: a device build without `-allowProvisioningUpdates` fails with "No profiles ... were found". Passing that flag (or running from Xcode) makes Xcode register the bundle identifier and create a profile on the Apple Developer account, and a development profile needs at least one registered device. That is a change to the owner's Apple account, so confirm before the first run with the flag.
 
 ## Open decisions
 
@@ -76,4 +86,4 @@ The app is a reverse lookup: the site maps recipe → ingredients, and the app n
 
 ## Toolchain
 
-Developed with Xcode 16.2 and Swift 6.0.3; simulators on the development machine are iOS 18.2. Barcode scanning needs a camera, so the scan flow can only be exercised on a physical device; the simulator needs a way to inject a barcode value.
+Developed with Xcode 27.3 (iOS 27.3 SDK) and Swift 6.4.4 on macOS 27. The only simulator runtime installed on the development machine is iOS 18.2, which is what the `iPhone 16` destination above resolves to. Barcode scanning needs a camera, so the scan flow can only be exercised on a physical device; the simulator needs a way to inject a barcode value.

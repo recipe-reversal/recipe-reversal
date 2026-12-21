@@ -14,6 +14,9 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     GENERATE_INFOPLIST_FILE: YES
+    # Apple Developer team used for signing device and App Store builds
+    DEVELOPMENT_TEAM: 9YU8AB2WTJ
+    CODE_SIGN_STYLE: Automatic
 
 targets:
   RecipeReversal:
