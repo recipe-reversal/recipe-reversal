@@ -70,7 +70,7 @@ The app is a reverse lookup: the site maps recipe → ingredients, and the app n
 
 ## Signing
 
-Simulator builds and tests need no provisioning. Device builds are signed automatically with Xcode's wildcard team profile ("iOS Team Provisioning Profile: *"), first created on 2026-12-21; the bundle identifier has no explicit App ID on the developer account yet, which an App Store or TestFlight upload will need.
+Simulator builds and tests need no provisioning. Device builds are signed automatically with Xcode's wildcard team profile ("iOS Team Provisioning Profile: *"), first created on 2026-12-21.
 
 To build, install and launch on a connected iPhone (Developer Mode must be on; find the device identifier with `xcrun devicectl list devices`):
 
@@ -83,6 +83,25 @@ xcrun devicectl device process launch --device <device-id> io.github.recipe-reve
 ```
 
 A phone not yet registered on the developer account also needs `-allowProvisioningDeviceRegistration` on the build. That adds the device to the owner's Apple account (registered devices count against a yearly limit), so confirm before using it for a new device.
+
+## TestFlight upload
+
+An app record for `io.github.recipe-reversal.app` exists in App Store Connect, and the bundle identifier has an explicit App ID with no capabilities. As of 2026-12-21 the app archives cleanly but no build has been uploaded.
+
+```sh
+xcodebuild archive -project RecipeReversal.xcodeproj -scheme RecipeReversal \
+  -destination 'generic/platform=iOS' -archivePath build/RecipeReversal.xcarchive \
+  -allowProvisioningUpdates
+
+# Uploads to App Store Connect (ExportOptions.plist sets destination: upload)
+xcodebuild -exportArchive -archivePath build/RecipeReversal.xcarchive \
+  -exportOptionsPlist ExportOptions.plist -exportPath build/export \
+  -allowProvisioningUpdates
+```
+
+- The export step publishes a build to the owner's App Store Connect account and, the first time, creates a distribution certificate and App Store profile there. Confirm before running it.
+- App Store Connect rejects a build whose `CURRENT_PROJECT_VERSION` was already uploaded for the same `MARKETING_VERSION`. Raise it in `project.yml` and rerun `xcodegen` before each upload.
+- The app icon is a placeholder drawn by `Tools/make-icon.swift` (usage in its header). The PNG must stay 1024×1024 with no alpha channel.
 
 ## Open decisions
 
