@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-As of 2026-12-14 the app is a scaffold: one placeholder SwiftUI screen and one smoke test. No scanning, no recipe data. The sections on the core problem, constraints and open decisions below describe work not yet started.
+As of 2026-12-22 the app is a scaffold: one placeholder SwiftUI screen and one smoke test, signed, running on a physical iPhone and uploaded to TestFlight as 0.1.0 build 1. No scanning, no recipe data. The sections on the core problem, constraints and open decisions below describe work not yet started.
 
-The git remote is `origin` → https://github.com/recipe-reversal/recipe-reversal (github.com, default branch `main`). The local directory is named `trader-joes-recipe-reversal`, the repo `recipe-reversal`.
+The git remote is `origin` → https://github.com/recipe-reversal/recipe-reversal (github.com, default branch `main`; work happens on `dev` and reaches `main` by pull request). The local directory is named `trader-joes-recipe-reversal`, the repo `recipe-reversal`.
 
 ## Commands
 
@@ -114,3 +114,5 @@ xcodebuild -exportArchive -archivePath build/RecipeReversal.xcarchive \
 ## Toolchain
 
 Developed with Xcode 27.3 (iOS 27.3 SDK) and Swift 6.4.4 on macOS 27. The only simulator runtime installed on the development machine is iOS 18.2, which is what the `iPhone 16` destination above resolves to. Barcode scanning needs a camera, so the scan flow can only be exercised on a physical device; the simulator needs a way to inject a barcode value.
+
+@.claude/memory/INDEX.md
