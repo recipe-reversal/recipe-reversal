@@ -86,7 +86,7 @@ A phone not yet registered on the developer account also needs `-allowProvisioni
 
 ## TestFlight upload
 
-An app record for `io.github.recipe-reversal.app` exists in App Store Connect, and the bundle identifier has an explicit App ID with no capabilities. As of 2026-12-21 the app archives cleanly but no build has been uploaded.
+An app record for `io.github.recipe-reversal.app` exists in App Store Connect, and the bundle identifier has an explicit App ID with no capabilities. Version 0.1.0 build 1 was uploaded on 2026-12-21, so the next upload needs build 2 or higher.
 
 ```sh
 xcodebuild archive -project RecipeReversal.xcodeproj -scheme RecipeReversal \
